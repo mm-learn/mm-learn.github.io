@@ -769,6 +769,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lilac);outline-
 .pphr i{grid-column:1/3;display:block;height:6px;border-radius:6px;background:#0002;overflow:hidden}.pphr u{display:block;height:100%;border-radius:6px}
 .pphs{align-self:stretch;width:100%;box-sizing:border-box;padding:0 4px}.petpop.pphero{max-width:calc(100vw - 16px)}
 .pphr span,.pphr small{text-align:left}
+.qit[data-qgo]{cursor:pointer}.qit[data-qgo]:active{transform:scale(.98)}.qmore{margin-top:4px}
+@keyframes qfl{0%,100%{box-shadow:0 0 0 0 #ffd84d00}50%{box-shadow:0 0 0 6px #ffd84dcc}}.qflash{animation:qfl .8s ease-in-out 3}
 :root{--olbg:linear-gradient(160deg,#FFE3EE,#E9DDFF);--olcard:#FFFFFF;--olink:#4A3355;--olbtn:#FF7EAD}#olb{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(20px);z-index:300;background:#000c;color:#fff;border-radius:99px;padding:6px 14px;font-size:13px;opacity:0;pointer-events:none;transition:.3s;white-space:nowrap}#olb.show{opacity:1;transform:translateX(-50%)}
 .ollog{position:fixed;inset:0;z-index:250;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--olbg);overflow:auto}
 .olcard{width:100%;max-width:400px;background:var(--olcard);color:var(--olink);border-radius:26px;padding:24px 20px;box-shadow:0 20px 60px #0005;text-align:center}
@@ -2864,7 +2866,7 @@ async function olApply(code){const o=await readCode(code);olBackup("apply");
  else{S=Object.assign(fresh(),o)}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 /* the city is one big string: pick the version that was BUILT most recently (cityT), not the save that happened last.
    Old saves have no stamp: then keep the bigger city (expanded size first, then more blocks). */
-function olCitySz(x){const c=(x&&x.s2&&x.s2.city)||"";return [c[0]==="@"||c[0]==="~"?parseInt(c[1],36)||0:0,(typeof cityDecode==="function"?cityDecode(c).size:c.length)]}
+function olCitySz(x){const c=(x&&x.s2&&x.s2.city)||"";return [typeof citySize==="function"?citySize(c):0,(typeof cityDecode==="function"?cityDecode(c).size:c.length)]}
 function olFixCity(m,a,b){try{const sa=a&&a.s2,sb=b&&b.s2;if(!m||!m.s2||!sa||!sb||(!sa.city&&!sb.city))return m;const ta=sa.cityT||0,tb=sb.cityT||0;let w;
  if(ta!==tb)w=ta>tb?sa:sb;else{const za=olCitySz(a),zb=olCitySz(b);w=(za[0]!==zb[0]?za[0]>zb[0]:za[1]>=zb[1])?sa:sb}
  m.s2.city=w.city;if(w.cpts!=null)m.s2.cpts=w.cpts;if(w.cexp!=null)m.s2.cexp=w.cexp;m.s2.cityT=Math.max(ta,tb)}catch(e){}return m}
@@ -2945,7 +2947,7 @@ async function olBoardList(){const out=[];let tok="";do{const r=await fetch(olBU
   tok=j.nextPageToken}while(tok);return out}
 
 /* ===== auto-update: a tab left open on an old version reloads itself ===== */
-const OL_VER="1795863530";let OL_VCHK=0;
+const OL_VER="1795921213";let OL_VCHK=0;
 async function olVerCheck(force){if(!force&&Date.now()-OL_VCHK<60000)return;OL_VCHK=Date.now();
  try{const r=await fetch("../version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==OL_VER){OL.newver=1;olTryReload()}}catch(e){}}
 function olTryReload(){if(!OL.newver)return;if(document.visibilityState!=="visible"||document.querySelector(".lesson,.modal,.g4play,.quiz,.game")){clearTimeout(OL.rlt);OL.rlt=setTimeout(olTryReload,4000);return}
@@ -2963,7 +2965,7 @@ if(typeof SND==="undefined")window.SND={gem(){},tap(){},ok(){},bad(){},hit(){},w
 function wkKey(){const d=new Date(),j=new Date(d.getFullYear(),0,1);return d.getFullYear()+"w"+Math.ceil(((d-j)/864e5+j.getDay()+1)/7)}
 function wkPts(){return 0}
 /* ===== Season 2: 3D home-city builder (Three.js, loaded on demand) + friend visits ===== */
-let CN=12;const CH=8,CSZ=[12,16,24,32],CEXP={16:{coins:300,wood:10,stone:10},24:{coins:800,iron:8,gems:10},32:{coins:1500,crystal:8,gems:25}},B36="0123456789abcdefghijklmnopqrstuvwxyz";
+let CN=12;const CH=8,CSZ=[12,16,24,32,48,64,96],CEXP={16:{coins:300,wood:10,stone:10},24:{coins:800,iron:8,gems:10},32:{coins:1500,crystal:8,gems:25},48:{q:8,coins:2500,iron:15,gems:40},64:{q:20,coins:4000,crystal:15,gems:60},96:{q:40,coins:6000,crystal:25,gems:100}},B36="0123456789abcdefghijklmnopqrstuvwxyz";
 const CBLK={W:{m:"wood",c:0xa0703f,n:"ไม้"},L:{m:"wood",c:0x4caf50,n:"ใบไม้"},S:{m:"stone",c:0x8f9098,n:"หิน"},P:{m:"pearl",c:0xf6e3ef,n:"ไข่มุก"},D:{m:"sand",c:0xe8c66a,n:"ทราย"},I:{m:"iron",c:0xcfd6de,n:"เหล็ก"},C:{m:"crystal",c:0x5fd8f7,op:.72,n:"คริสตัล"},R:{m:"coins",cost:3,c:0xd2483a,n:"อิฐแดง"},B:{m:"coins",cost:3,c:0x3b6fd8,n:"อิฐฟ้า"},Y:{m:"coins",cost:3,c:0xf2c94c,n:"อิฐทอง"},A:{m:"coins",cost:2,c:0x3fa9f5,op:.6,n:"น้ำ"},
  M:{m:"amy",c:0x9b5de5,n:"อเมทิสต์",r:1},K:{m:"coral",c:0xff7f6e,n:"ปะการัง",r:1},G:{m:"gold",c:0xf5c518,n:"ทองคำแท่ง",r:1},O:{m:"obsid",c:0x2a1f3d,n:"ออบซิเดียน",r:2},Z:{m:"lapis",c:0x2850c8,n:"ลาพิส",r:2},
  Q:{m:"ice",c:0xa8e4ff,op:.82,n:"น้ำแข็งธารน้ำแข็ง",r:2},H:{m:"glow",c:0xffe08a,glow:1,n:"หินเรืองแสง",r:2},E:{m:"emer",c:0x2ecc71,n:"มรกต",r:3},X:{m:"diam",c:0x7ef9ff,n:"เพชร",r:4},J:{m:"regg",c:0xff6ad5,n:"ไข่มังกรสายรุ้ง",r:5,one:1}};
@@ -2988,14 +2990,14 @@ const BPRINT={
  museum:{e:"🏛️",n:"พิพิธภัณฑ์",q:1,v:(()=>{const a=[];for(let x=0;x<5;x++)for(let z=0;z<3;z++)a.push([x,0,z,"P"]);[0,2,4].forEach(x=>{a.push([x,1,0,"P"],[x,2,0,"P"],[x,1,2,"P"],[x,2,2,"P"])});for(let x=0;x<5;x++)for(let z=0;z<3;z++)a.push([x,3,z,"P"]);a.push([1,4,1,"P"],[2,4,1,"P"],[3,4,1,"P"],[2,5,1,"Y"]);return a})()},
  tent:{e:"⛺",n:"กระโจม",v:[[0,0,0,"D"],[2,0,0,"D"],[0,0,2,"D"],[2,0,2,"D"],[0,1,0,"P"],[1,1,0,"P"],[2,1,0,"P"],[0,1,1,"P"],[2,1,1,"P"],[0,1,2,"P"],[1,1,2,"P"],[2,1,2,"P"],[1,2,1,"Y"]]}};
 const bpCost=bp=>{const c={};bp.v.forEach(v=>{const B=CBLK[v[3]],m=B.m;c[m]=(c[m]||0)+(B.cost||1)});return c};
-const citySize=str=>str&&(str[0]==="@"||str[0]==="~")?Math.max(12,B36.indexOf(str[1])):12;
+const citySize=str=>!str?12:str[0]==="~"&&str[1]==="_"?Math.max(12,parseInt(str.substr(2,2),36)||12):(str[0]==="@"||str[0]==="~")?Math.max(12,B36.indexOf(str[1])):12;
 /* city format v2 "~": size, then per layer "|"+y and a run-length list of cells (x-major): type char (or "." empty) + optional run length 2..35 in base36.
    v1 ("@" or plain) = 4 chars per block; still read for old saves. */
-const cityDecode=str=>{const m=new Map();str=str||"";if(str[0]==="~"){const n=Math.max(12,B36.indexOf(str[1]));let y=0,pos=0,i=2;while(i<str.length){const c=str[i++];if(c==="|"){y=B36.indexOf(str[i++]);pos=0;continue}let r=1;if(i<str.length&&B36.indexOf(str[i])>=2){r=B36.indexOf(str[i]);i++}
+const cityDecode=str=>{const m=new Map();str=str||"";if(str[0]==="~"){const n=citySize(str);let y=0,pos=0,i=str[1]==="_"?4:2;while(i<str.length){const c=str[i++];if(c==="|"){y=B36.indexOf(str[i++]);pos=0;continue}let r=1;if(str[i]==="{"){r=parseInt(str.substr(i+1,2),36)||1;i+=3}else if(i<str.length&&B36.indexOf(str[i])>=2){r=B36.indexOf(str[i]);i++}
   if(c!=="."&&CBLK[c])for(let k=0;k<r;k++){const p=pos+k;m.set(Math.floor(p/n)+","+y+","+(p%n),c)}pos+=r}return m}
  for(let i=str[0]==="@"?2:0;i+3<str.length;i+=4){const x=B36.indexOf(str[i]),y=B36.indexOf(str[i+1]),z=B36.indexOf(str[i+2]),t=str[i+3];if(x>=0&&y>=0&&z>=0&&CBLK[t])m.set(x+","+y+","+z,t)}return m};
 const cityEncode=(m,n)=>{n=n||12;const L=new Map();m.forEach((t,k)=>{const [x,y,z]=k.split(",").map(Number);if(x<0||z<0||x>=n||z>=n)return;if(!L.has(y))L.set(y,new Array(n*n).fill("."));L.get(y)[x*n+z]=t});
- let o="~"+B36[n];[...L.keys()].sort((a,b)=>a-b).forEach(y=>{const a=L.get(y);let e=a.length;while(e>0&&a[e-1]===".")e--;o+="|"+B36[y];let i=0;while(i<e){const c=a[i];let r=1;while(i+r<e&&a[i+r]===c&&r<35)r++;o+=c+(r>1?B36[r]:"");i+=r}});return o};
+ let o=n<36?"~"+B36[n]:"~_"+n.toString(36).padStart(2,"0");[...L.keys()].sort((a,b)=>a-b).forEach(y=>{const a=L.get(y);let e=a.length;while(e>0&&a[e-1]===".")e--;o+="|"+B36[y];let i=0;while(i<e){const c=a[i];let r=1;while(i+r<e&&a[i+r]===c&&r<1295)r++;o+=c+(r>35?"{"+r.toString(36).padStart(2,"0"):r>1?B36[r]:"");i+=r}});return o};
 function cityPts(m){let h=0;const ty=new Set();m.forEach((t,k)=>{ty.add(t);h=Math.max(h,+k.split(",")[1]+1)});return m.size+ty.size*5+h*3}
 function loadThree(){return new Promise((res,rej)=>{if(window.THREE)return res(THREE);const sc=document.createElement("script");sc.src="../dragon/s2/three.min.js";sc.onload=()=>window.THREE?res(THREE):rej(new Error("no three"));sc.onerror=()=>rej(new Error("load"));document.head.appendChild(sc)})}
 /* ---- renderer shared by edit + visit ---- */
@@ -3023,7 +3025,7 @@ function blkTex(k,c){if(BTEX[k])return BTEX[k];const cv=document.createElement("
  else if(k==="H"){for(let j=0;j<16;j++)for(let i=0;i<16;i++){const d=Math.hypot(i-7.5,j-7.5);if(d<3)px(i,j,"#fffbe6");else if(R()<.25)px(i,j,sh(c,-.2))}}
  else if(k==="J"){const C=["#ff6ad5","#ffd84d","#5fe3ff","#8a6bff","#3cd27a"];for(let j=0;j<16;j++)for(let i=0;i<16;i++)px(i,j,C[Math.floor((i+j*1.3)/4)%5]);for(let i=0;i<6;i++)px(Math.floor(R()*16),Math.floor(R()*16),"#ffffff")}
  x.fillStyle="rgba(0,0,0,.18)";x.fillRect(0,0,16,1);x.fillRect(0,0,1,16);
- BTEX[k]=cv;return cv}
+ x.strokeStyle="rgba(0,0,0,.2)";x.lineWidth=1;x.strokeRect(.5,.5,15,15);BTEX[k]=cv;return cv}
 
 /* pets walking around the city as small voxel animals (apps provide cityPetList() -> [{type,stage,name,pic}]) */
 const FLY=new Set(["owl","falcon","bat","moonowl","swan","reddragon"]);
@@ -3111,7 +3113,7 @@ function cityPets(T,sc,getMap,given){const list=given||(typeof cityPetList==="fu
 function cityScene(cv,home,getMap,petsGiven){const T=THREE;let R;try{R=new T.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true})}catch(e){return null}
  R.setPixelRatio(Math.min(2,window.devicePixelRatio||1));const sc=new T.Scene();sc.background=new T.Color(home==="t"?0x9fd8ff:home==="g"?0xffe0a8:0xbfe3ff);
  sc.add(new T.HemisphereLight(0xffffff,0x667788,.85));const dl=new T.DirectionalLight(0xffffff,.75);dl.position.set(8,14,6);sc.add(dl);
- const cam=new T.PerspectiveCamera(45,1,.1,200);const st={th:.8,ph:.95,r:Math.round(CN*1.8)};const ctr=new T.Vector3(CN/2-.5,0,CN/2-.5);
+ const cam=new T.PerspectiveCamera(45,1,.1,Math.max(200,CN*8));const st={th:.8,ph:.95,r:Math.round(CN*1.8)};const ctr=new T.Vector3(CN/2-.5,0,CN/2-.5);
  const place=()=>{cam.position.set(ctr.x+st.r*Math.sin(st.ph)*Math.cos(st.th),ctr.y+st.r*Math.cos(st.ph),ctr.z+st.r*Math.sin(st.ph)*Math.sin(st.th));cam.lookAt(ctr)};
  const geo=new T.BoxGeometry(1,1,1),mats={};Object.keys(CBLK).forEach(k=>{const B=CBLK[k];const tx=new T.CanvasTexture(blkTex(k,B.c));tx.magFilter=T.NearestFilter;tx.minFilter=T.NearestFilter;mats[k]=new T.MeshLambertMaterial({map:tx,transparent:!!B.op,opacity:B.op||1,emissive:B.glow||k==="J"?B.c:0,emissiveIntensity:B.glow?.55:k==="J"?.25:0})});
  const gc=home==="t"?[0x7ccf6b,0xe9d9a0]:home==="g"?[0xe0b866,0xd2a650]:[0x6cc36a,0x5fb35d];const ground=[];
@@ -3120,13 +3122,14 @@ function cityScene(cv,home,getMap,petsGiven){const T=THREE;let R;try{R=new T.Web
   const side=new T.MeshLambertMaterial({color:gc[0]}),top=new T.MeshLambertMaterial({map:tx});
   const g=new T.Mesh(new T.BoxGeometry(N,1,N),[side,side,top,side,side,side]);g.position.set(N/2-.5,-1,N/2-.5);g.userData={g:1,y:-1};sc.add(g);ground.push(g)}
  const eg=new T.EdgesGeometry(geo),em=new T.LineBasicMaterial({color:0x000000,transparent:true,opacity:.18});
- let vox=[];const rebuild=()=>{vox.forEach(v=>sc.remove(v));vox=[];getMap().forEach((t,k)=>{const [x,y,z]=k.split(",").map(Number);const m=new T.Mesh(geo,mats[t]);m.position.set(x,y,z);m.userData={x,y,z,t};m.add(new T.LineSegments(eg,em));sc.add(m);vox.push(m)})};
+ let vox=[];const M4=new T.Matrix4();const rebuild=()=>{vox.forEach(v=>{sc.remove(v);try{v.dispose()}catch(e){}});vox=[];const by={};getMap().forEach((t,k)=>{if(mats[t])(by[t]=by[t]||[]).push(k)});
+  Object.keys(by).forEach(t=>{const L=by[t].map(k=>{const [x,y,z]=k.split(",").map(Number);return {x,y,z,t}});const im=new T.InstancedMesh(geo,mats[t],L.length);L.forEach((c,i)=>{M4.makeTranslation(c.x,c.y,c.z);im.setMatrixAt(i,M4)});im.instanceMatrix.needsUpdate=true;im.userData={cells:L};sc.add(im);vox.push(im)})};
  const ghost=new T.Mesh(geo,new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.35}));ghost.visible=false;sc.add(ghost);
  const size=()=>{const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
  const PET=cityPets(T,sc,getMap,petsGiven);
  let alive=true,spin=0,tl=performance.now();const loop=()=>{if(!alive)return;const tn=performance.now(),dt=Math.min(.05,(tn-tl)/1000);tl=tn;if(spin){st.th+=spin}PET.tick(dt);place();R.render(sc,cam);requestAnimationFrame(loop)};
  const ray=new T.Raycaster(),v2=new T.Vector2();
- const hit=(cx,cy)=>{const r=cv.getBoundingClientRect();v2.set((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);ray.setFromCamera(v2,cam);const h=ray.intersectObjects([...vox,...ground],false)[0];if(!h)return null;const o=h.object.userData;return o.g?{o:{g:1,x:Math.round(h.point.x),y:-1,z:Math.round(h.point.z)},n:h.face.normal}:{o,n:h.face.normal}};
+ const hit=(cx,cy)=>{const r=cv.getBoundingClientRect();v2.set((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);ray.setFromCamera(v2,cam);const h=ray.intersectObjects([...vox,...ground],false)[0];if(!h)return null;const o=h.object.userData.cells?h.object.userData.cells[h.instanceId]:h.object.userData;return o.g?{o:{g:1,x:Math.round(h.point.x),y:-1,z:Math.round(h.point.z)},n:h.face.normal}:{o,n:h.face.normal}};
  size();rebuild();loop();window.addEventListener("resize",size);
  const rb0=rebuild;
  const petHit=(cx,cy)=>{const r=cv.getBoundingClientRect();let a=null,ba=1e12;PET.list.forEach(q=>{if(!q.g.visible)return;const bb=new T.Box3().setFromObject(q.g);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
@@ -3177,10 +3180,11 @@ async function cityOpen(){const s=s2();const el=document.createElement("div");el
  el.querySelector("#cvis").onclick=()=>cityVisitList();{const qb=el.querySelector("#cqb");if(typeof questView==="function")qb.onclick=()=>questView(()=>ui());else qb.remove()}
  el.querySelector("#cexp").onclick=()=>{const nx=CSZ[CSZ.indexOf(CN)+1];const ic=m=>m==="coins"?"💰":m==="gems"?"💎":(BLK[m]||["🧱"])[0];
   if(!nx)return modal(`<div style="text-align:center"><h2>🗺️ ขยายพื้นที่</h2><p>เมืองของคุณกว้างที่สุดแล้ว (${CN}×${CN}) 🎉</p><button class="go ghost" onclick="this.closest('.modal').remove()">ปิด</button></div>`);
-  const c=CEXP[nx],ok=Object.keys(c).every(m=>have(m)>=c[m]);
+  const c0=CEXP[nx],q=c0.q||0,qd=s.qdone||0,c=Object.fromEntries(Object.entries(c0).filter(([k])=>k!=="q")),ok=qd>=q&&Object.keys(c).every(m=>have(m)>=c[m]);
   const m=modal(`<div style="text-align:center"><h2>🗺️ ขยายพื้นที่เมือง</h2><p>จาก <b>${CN}×${CN}</b> เป็น <b>${nx}×${nx}</b><br><small>ขยายออกรอบด้าน สิ่งที่สร้างไว้จะอยู่ตรงกลางเหมือนเดิม</small></p>
-   <div class="ctcard">${Object.keys(c).map(k=>`<div style="display:flex;justify-content:space-between;padding:4px 0"><span>${ic(k)} ใช้ ${c[k]}</span><b style="color:${have(k)>=c[k]?"#3c9":"#e55"}">มี ${have(k)}</b></div>`).join("")}</div>
-   <button class="go fire" id="cxok" ${ok?"":"disabled"}>${ok?"ขยายเลย!":"ของยังไม่พอ"}</button><button class="go ghost" id="cxno">ยกเลิก</button></div>`);
+   <div class="ctcard">${q?`<div style="display:flex;justify-content:space-between;padding:4px 0"><span>📋 ทำภารกิจสำเร็จ (สะสม) ${q} ภารกิจ</span><b style="color:${qd>=q?"#3c9":"#e55"}">ทำแล้ว ${qd}</b></div>`:""}${Object.keys(c).map(k=>`<div style="display:flex;justify-content:space-between;padding:4px 0"><span>${ic(k)} ใช้ ${c[k]}</span><b style="color:${have(k)>=c[k]?"#3c9":"#e55"}">มี ${have(k)}</b></div>`).join("")}</div>
+   ${q&&qd<q?`<p class="note">อีก ${q-qd} ภารกิจ! ทำภารกิจประจำวันครบ 3 อย่างแล้วรับภารกิจเพิ่มได้ · กด 📋 ภารกิจ</p>`:""}
+   <button class="go fire" id="cxok" ${ok?"":"disabled"}>${ok?"ขยายเลย!":qd<q?"ภารกิจยังไม่พอ":"ของยังไม่พอ"}</button><button class="go ghost" id="cxno">ยกเลิก</button></div>`);
   m.querySelector("#cxno").onclick=()=>m.remove();
   m.querySelector("#cxok").onclick=()=>{if(!pay(c))return;const d=(nx-CN)/2,m2=new Map();map.forEach((t,k)=>{const [x,y,z]=k.split(",").map(Number);m2.set((x+d)+","+y+","+(z+d),t)});
    map=m2;CN=nx;m.remove();s.city=cityEncode(map,CN);s.cityT=Date.now();s.cpts=cityPts(map);save();S3.stop();el.remove();SND.gem();confetti(60);toast(`ขยายเมืองเป็น ${CN}×${CN} แล้ว!`);cityOpen()}};ui();if(typeof cityIQStart==="function")cityIQStart(el,()=>ui());if(!map.size)setTimeout(()=>{toast("เริ่มด้วยแบบแปลน 📐 บ้านหรือต้นไม้ก็ได้!");say("มาสร้างเมืองบ้านเกิดกันเถอะ","th")},400)}
@@ -3436,10 +3440,12 @@ function qGen(){const s=s2();s.bpu=s.bpu||{};const free=QBP.filter(b=>!s.bpu[b])
  return {d:cxToday(),L,all:0}}
 function qSt(){const s=s2();if(!s.qst||s.qst.d!==cxToday())s.qst=qGen();return s.qst}
 function qTick(sb,ty,n){const q=qSt(),s=s2(),fin=[];q.L.forEach(x=>{if(x.done||x.sb!==sb)return;const hit=x.ty===ty||(ty==="star3"&&x.ty==="pass")||(ty==="full"&&(x.ty==="pass"||x.ty==="star3"));if(!hit)return;x.have=Math.min(x.need,x.have+n);
-  if(x.have>=x.need){x.done=1;s.bpu=s.bpu||{};const nb=!s.bpu[x.bp];s.bpu[x.bp]=1;enGain(15);fin.push(x);x.nb=nb}});
- let bonus=null;if(fin.length&&!q.all&&q.L.every(x=>x.done)){q.all=1;bonus=rareGive(1)}
+  if(x.have>=x.need){x.done=1;s.qdone=(s.qdone||0)+1;s.bpu=s.bpu||{};const nb=!s.bpu[x.bp];s.bpu[x.bp]=1;enGain(15);fin.push(x);x.nb=nb}});
+ let bonus=null;if(fin.length&&!q.all&&q.L.every(x=>x.done)){q.all=1;if(!q.set)bonus=rareGive(1)}
  if(fin.length){save();setTimeout(()=>{fin.forEach((x,i)=>setTimeout(()=>toast(`📋 ภารกิจสำเร็จ! ${x.who[0]} ได้แบบแปลน ${BPRINT[x.bp].e} ${BPRINT[x.bp].n}${x.nb?"":" (มีแล้ว)"} · +15🔋`),i*1800));if(bonus)setTimeout(()=>toast(`🎁 ครบ 3 ภารกิจวันนี้! ได้ ${CICON[bonus]} ${CBLK[bonus].n} ×1`),fin.length*1800)},600)}}
-function questHTML(){const q=qSt();return `<div class="qbd"><div class="qbh"><b>📋 ภารกิจประจำวัน</b><small>${q.L.filter(x=>x.done).length}/${q.L.length} · ครบทั้งหมดได้บล็อกหายาก 🎁</small></div>${q.L.map(x=>`<div class="qit ${x.done?"done":""}"><span class="qwho">${x.who[0]}</span><div class="qmain"><b>${QSUB[x.sb][0]} ${x.txt}</b><small>${x.who[1]}อยากได้ ${BPRINT[x.bp].e} ${BPRINT[x.bp].n} · +15🔋</small><div class="hsb"><i style="width:${x.have/x.need*100}%"></i></div></div><span class="qn">${x.done?"✅":x.have+"/"+x.need}</span></div>`).join("")}</div>`}
+const QSETS=3;
+function qMore(){const q=qSt();if(!q.L.every(x=>x.done)||(q.set||0)>=QSETS-1)return;const n=qGen();q.L=n.L;q.all=0;q.set=(q.set||0)+1;save()}
+function questHTML(){const q=qSt(),s=s2(),allDone=q.L.every(x=>x.done),more=allDone&&(q.set||0)<QSETS-1;return `<div class="qbd"><div class="qbh"><b>📋 ภารกิจประจำวัน${q.set?` (ชุดที่ ${q.set+1})`:""}</b><small>${q.L.filter(x=>x.done).length}/${q.L.length}${q.set?"":" · ครบได้บล็อกหายาก 🎁"} · สำเร็จสะสม ${s.qdone||0}</small></div>${q.L.map(x=>`<div class="qit ${x.done?"done":""}" ${x.done?"":`data-qgo="${x.sb}"`}><span class="qwho">${x.who[0]}</span><div class="qmain"><b>${QSUB[x.sb][0]} ${x.txt}</b><small>${x.who[1]}อยากได้ ${BPRINT[x.bp].e} ${BPRINT[x.bp].n} · +15🔋</small><div class="hsb"><i style="width:${x.have/x.need*100}%"></i></div></div><span class="qn">${x.done?"✅":x.have+"/"+x.need+" ▶"}</span></div>`).join("")}${more?`<button class="go fire qmore" data-qmore="1">📋 รับภารกิจเพิ่มอีก 3 อย่าง</button>`:allDone?`<p class="note" style="text-align:center;margin:4px 0 0">วันนี้ทำครบทุกชุดแล้ว เก่งมาก! พรุ่งนี้มีภารกิจใหม่</p>`:""}</div>`}
 function questView(cb){const m=modal(`<div>${questHTML()}<p class="note" style="text-align:center">ได้แบบแปลนอาคารพิเศษไปสร้างในเมือง (📐 แบบแปลน) · ภารกิจใหม่ทุกวัน</p><button class="go" id="qok">ปิด</button></div>`);m.querySelector("#qok").onclick=()=>{m.remove();cb&&cb()}}
 /* ---- hooks into each app ---- */
 function enLevel(sb,was,stars,ok){let g=enGain((was?1:2)*ok);if(stars>=3)g+=enGain(5);qTick(sb,"pass",1);if(stars>=3)qTick(sb,"star3",1);if(ok)qTick(sb,"ok",ok);return g}
@@ -3449,6 +3455,14 @@ function enCatLevel(score){let g=0;if(score>=3)qTick("t","pass",1);if(score>=5){
 function cxTabDecor(){const g=document.getElementById("cgo");if(!g||document.getElementById("cqst"))return;const d=document.createElement("div");d.id="cqst";d.innerHTML=`<div class="enrow"><span class="enbig">🔋 ${enSt().v}<small>/${ENMAX}</small></span><small>พลังก่อสร้าง · วาง 1 บล็อกใช้ 1🔋 · ทำโจทย์เพื่อเติม</small></div>${questHTML()}`;g.insertAdjacentElement("beforebegin",d);setTimeout(rareCheck,300)}
 if(typeof cityTab==="function"){const _c=cityTab;cityTab=function(){const r=_c.apply(this,arguments);try{cxTabDecor()}catch(e){console.warn(e)}return r};if(typeof TABPG!=="undefined")TABPG.city=cityTab}
 if(typeof catCityTab==="function"){const _c=catCityTab;catCityTab=function(){const r=_c.apply(this,arguments);setTimeout(()=>{try{cxTabDecor()}catch(e){console.warn(e)}},0);return r}}
+
+/* tap a quest -> go straight to that subject */
+function qGo(sb){document.querySelectorAll(".modal").forEach(m=>m.remove());const cx=document.querySelector("#cx");if(cx&&cx.closest(".city,.cityed,body"))try{cx.click()}catch(e){}
+ if(IQCAT){if(sb==="iq"){TAB="city";try{route()}catch(e){}setTimeout(()=>{const g=document.getElementById("cgo");if(g)g.click()},150);return}
+  TAB="city";try{route()}catch(e){}setTimeout(()=>{const L=[...document.querySelectorAll(".ctlv button")],b=L.find(x=>!x.classList.contains("lvfull"))||L[0];if(b){b.scrollIntoView({block:"center",behavior:"smooth"});b.classList.add("qflash");setTimeout(()=>b.classList.remove("qflash"),2400)}},200);return}
+ TAB="s2";try{S2VIEW=sb}catch(e){}try{route()}catch(e){}
+ setTimeout(()=>{const L=[...document.querySelectorAll("[data-k2]")].filter(b=>String(b.dataset.k2||"")[0]===sb),b=L.find(x=>!((S.prog[x.dataset.k2]||{}).done))||L[L.length-1];if(b){b.scrollIntoView({block:"center",behavior:"smooth"});b.classList.add("qflash");setTimeout(()=>b.classList.remove("qflash"),2400)}},250)}
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-qgo],[data-qmore]");if(!t)return;e.stopPropagation();if(t.dataset.qmore){qMore();const box=t.closest(".qbd");if(box)box.outerHTML=questHTML();try{SND.gem()}catch(_){}return}try{SND.tap()}catch(_){}qGo(t.dataset.qgo)},true);
 
 /* dragon-app hero model for visits (generated by cathero.py) */
 const HPAL={wood:["#a8743a","#7a4f22","#c99555"],stone:["#8d8d8d","#626262","#b3b3b3"],iron:["#d9dde2","#9aa0a8","#ffffff"],
