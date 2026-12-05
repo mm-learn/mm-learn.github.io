@@ -1661,7 +1661,7 @@ function s2bLose(){const b=S2B,s2s=s2();s2s.blk.wood=(s2s.blk.wood||0)+1;save();
 /* ===== treasure chests on the map ===== */
 const S2CHEST={c1:"k2",c2:"k5",c3:"k9",c4:"k12",tc1:"t2",tc2:"t6",gc1:"g2",gc2:"g6"};
 function s2chest(id){const s=s2();if(s.ch[id])return toast("เปิดหีบนี้ไปแล้ว");const lvl=S2LV.find(l=>l.id===S2CHEST[id]),zone=lvl.z,kk=lvl.k;
- let qt,opts,ai;const mcs=GEN[lvl.id]().filter(x=>x.k==="mc"&&x.o.length>=2&&!x.pic&&!/^ข้อ\s*\d+$/.test(String(x.q).trim()));
+ let qt,opts,ai;const okq=x=>x.k==="mc"&&x.o.length>=2&&!x.pic&&!x.im&&!/^ข้อ\s*\d+$/.test(String(x.q).trim());let mcs=GEN[lvl.id]().filter(okq);if(!mcs.length&&kk!=="k"){const same=S2LV.filter(l=>l.k===kk&&GEN[l.id]),ix=same.indexOf(lvl);for(let d=1;d<same.length&&!mcs.length;d++)for(const j of [ix-d,ix+d]){const L=same[j];if(L&&!mcs.length)mcs=GEN[L.id]().filter(okq)}}
  if(kk!=="k"&&mcs.length){const q=pick(mcs);qt=q.q;opts=q.o;ai=q.a}else{const a=rnd(12,45),b=rnd(6,30),ans=a+b;opts=shuf([ans,...uniqN(3,ans-6,ans+6,ans)]);ai=opts.indexOf(ans);qt=`${a} + ${b} = ?`;opts=opts.map(String)}
  const m=modal(`<div style="text-align:center"><div style="font-size:60px">🎁</div><h2>พบหีบสมบัติ!</h2><p>ตอบให้ถูกเพื่อเปิดหีบ</p><b style="font-size:22px">${esc(qt)}</b><div class="opts" style="margin-top:10px">${opts.map((o,i)=>`<button class="opt" data-v="${i}">${esc(o)}</button>`).join("")}</div></div>`);
  say(qt,"th");
@@ -5711,7 +5711,7 @@ async function olBoardList(){const out=[];let tok="";do{const r=await fetch(olBU
   tok=j.nextPageToken}while(tok);return out}
 
 /* ===== auto-update: a tab left open on an old version reloads itself ===== */
-const OL_VER="1795947369";let OL_VCHK=0;
+const OL_VER="1795947969";let OL_VCHK=0;
 async function olVerCheck(force){if(!force&&Date.now()-OL_VCHK<60000)return;OL_VCHK=Date.now();
  try{const r=await fetch("../version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==OL_VER){OL.newver=1;olTryReload()}}catch(e){}}
 function olTryReload(){if(!OL.newver)return;if(document.visibilityState!=="visible"||document.querySelector(".lesson,.modal,.g4play,.quiz,.game")){clearTimeout(OL.rlt);OL.rlt=setTimeout(olTryReload,4000);return}
